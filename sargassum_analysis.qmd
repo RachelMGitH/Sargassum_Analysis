@@ -1,0 +1,281 @@
+---
+title: Effect of Excess Phosphorous on Sargassum Blooms
+subtitle: Linear regression of sargassum biomass on phosphorous
+author: Rachel Miller
+---
+
+# Background
+Each year since 2011, beaches in the Caribbean have been inundated with swaths of brown algae called Sargassum. Sargassum bloom events have caused a variety of negative effects on human health, coastal ecosystem health, and Caribbean economies. Investigations are still ongoing to identify the drivers of this shift in Sargassum bloom patterns, but one of the factors identified is nutrient composition, specifically phosphorous and nitrogen levels. Phosphorous both directly and indirectly contributes to sargassum growth. The indirect effect happens in part through nitrogen fixation. Phosphorous supports nitrogen fixation in bacteria, which then supply the sargassum with nitrogen to utilize for growth.
+
+One fascinating method of tracking this is through coral skeletons. The ratio of nitrogen isotopes preserved in coral skeletons can be analysed to approximate trends in nitrogen fixation, or the conversion of atmospheric nitrogen into a form accessible to marine life by bacteria. This is because during nitrogen fixation, the bacteria lower the ratio of nitrogen isotopes 15N to 14N in the ocean. As a result, low 15N to 14N indicates high nitrogen fixation rates and vice versa.
+
+In this analysis, we aim to answer the question: do levels of excess phosphorous affect the biomass of Sargassum in the Caribbean? We examine the total effect of excess phosphorous, as well as the direct effect after accounting for nitrogen fixation.
+
+# Data Preparation
+```{r}
+#| include: false
+# Load packages
+library(tidyverse)
+options(scipen = 999)
+```
+```{r}
+#| include: false
+# Read in sargassum data
+sargassum <- read_csv('data/sargassum_caribbean_data.csv')
+```
+
+Other proposed variables driving Sargassum blooms since 2011 include warmer sea surface temperatures, Amazon–Orinoco discharge, black carbon deposition, Saharan dust, and atmospheric N. All the variables being considered are displayed in the Directed Acyclic Graph (DAG) below.
+
+```{mermaid}
+flowchart LR
+A[Excess Phosphorous] --> B[N15 to N14 Ratio]
+B --> C[Biomass]
+A --> C
+SST --> C
+D[Amazon-Orinoco Discharge] --> A
+D --> B
+E[Black carbon Deposition] --> A
+F[Saharan Dust] --> A
+F --> B
+G[Atmospheric N] --> B
+```
+
+To determine the direct effect of excess phosphorous on sargassum biomass, we need to account for any confounding variables and mediators. Failing to account for confounding variables leaves a backdoor path open that obscures the true relationship between the predictor and response. For this analysis, no confounding variables have been identified, so we will only focus on excess phosphorous as a predictor and N15 to N14 ratio as a mediator. 
+The columns of interest are therefore: 
+
+- `Pstar`: Phosphorus excess (indicator of nutrient balance, micro Molar)
+
+- `d15N_MQ`: Coral δ¹⁵N from Martinique (proxy for nitrogen fixation).
+
+- `Monthly Sargassum biomass (tons)`: Monthly biomass estimates of pelagic Sargassum (tons).
+
+- `Months Sargassum` : Year and Month of Sargassum observation.
+
+The dataset is filtered to just these columns for the analysis.
+```{r}
+sargassum_filtered <- sargassum |>  select('Months Sargassum','Monthly Sargassum biomass (tons)', 'Pstar','d15N_MQ')
+```
+
+For this analysis, it is important to note that seasonality impacts the readings. To account for the effect of season, we will only be looking at values in the peak season of each year, which has been identified as roughly between May and July. We will be looking only at years since 2011, as this was the onset of the current trend in recurring Sargassum blooms.
+```{r}
+sargassum_peaks <- sargassum_filtered |> 
+    mutate(time = parse_number(`Months Sargassum`), 
+    biomass = parse_number(`Monthly Sargassum biomass (tons)`), 
+    year = as.integer(floor(time)), 
+    time_of_year = time - year,
+    is_peak = between(time_of_year, 0.4, 0.6)) |>  
+        drop_na(biomass) |> 
+        filter(is_peak)  |> 
+        filter(year >= 2011) 
+```
+
+First we can examine how the sargassum biomass in peak season has changed annually since 2011.
+```{r}
+#| label: plot-biomass-vs-time
+
+# Plot sargassum biomass over time
+sargassum_peaks |> 
+    summarize(peak_biomass = mean(biomass), .by = year) |> 
+        ggplot(aes(year, peak_biomass)) + 
+        geom_line() +
+        geom_point() +
+        labs(
+            title = "Fig.1: Sargassum Biomass Time Series for Caribbean",
+            caption = "Source: cite dataset",
+            x = "Time (years)",
+            y = "Sargassum Biomass (tons)"
+            )
+```
+
+This visualization shows the average sargassum biomass during the peak period of each year (identified as between May and July). From this time series, there has been a general upward trend in sargassum biomass, with two distinct spikes in 2015 and 2018. 
+
+```{r}
+#| label: plot-phosphorous-vs-time
+
+# Plot excess phosphorous over time
+sargassum_peaks |> 
+    summarize(peak_pstar = mean(Pstar), .by = year) |> 
+        ggplot(aes(year, peak_pstar)) + 
+        geom_line() +
+        geom_point() +
+        labs(
+            title = "Fig.2: Excess Phosphorous Time Series for Caribbean",
+            caption = "Source: cite dataset",
+            x = "Time (years)",
+            y = "Excess Phosphorous (micro Molar)"
+            )
+```
+
+Figure 2 shows the levels of excess phosphorous over time during the same peak periods. Although not perfectly aligned, the excess phosphorous levels and sargassum biomass appear to rise and fall somewhat in tandem. This suggests that there may be a relationship between phosphorous levels and sargassum biomass driving the blooms. Generally, an increased supply of excess phosphorous both directly encourages sargassum growth and enhances nitrogen fixation, which then also encourages blooms. Therefore, some of the effect of the phosphorous may be indirect through nitrogen fixation.
+```{r}
+#| label: plot-nitrogen-vs-time
+
+# Plot nitrogen over time
+sargassum_peaks |> 
+    summarize(peak_n = mean(d15N_MQ), .by = year) |> 
+        ggplot(aes(year, peak_n)) + 
+        geom_line() +
+        geom_point() +
+        labs(
+            title = "Fig.3: N15 to N14 ratio Time Series",
+            caption = "Source: cite dataset",
+            x = "Time (years)",
+            y = "N15"
+            )
+```
+
+This visualization displays CB-δ15N values obtained from coral cores in Martinique plotted against time. The CB-δ15N values are the isotope ratio of N15 to N14 in the coral core. Lower CB-δ15N values are indicative of higher N2 fixation rates, so we use this as a proxy for nitrogen fixation. From examining this time series, there are two clear dips in  CB-δ15N (representing increases in nitrogen fixation) in 2015 and 2018, the same years that the sargassum blooms spiked. It is also notable that the smaller dip in 2015 matches up with a smaller spike in sargassum biomass, while the larger 2018 dip matches up with a larger biomass spike. This suggests that there is also a relationship between N15 to N14 ratio (and therefore nitrogen fixation) and sargassum biomass.
+
+For this analysis, we will investigate both the total and direct effect of excess phosphorous on sargassum biomass when accounting for nitrogen fixation through N15 to N14 ratio.
+
+
+```{r}
+# Summarize data
+sargassum_yearly <- sargassum_peaks |> 
+    group_by(year) |> 
+    mutate(
+        peak_n = mean(d15N_MQ),
+        peak_biomass = mean(biomass),
+        peak_p = mean(Pstar)
+    )
+```
+```{r}
+#| label: plot-biomass-vs-phosphorous
+
+# Plot biomass against excess phosphorous
+sargassum_yearly |>  
+        ggplot(aes(peak_p, peak_biomass)) + 
+        geom_point() +
+        labs(
+            title = "Fig.4: Sargassum Biomass vs Excess Phosphorous",
+            x = "Excess Phosphorous",
+            y = "Sargassum Biomass (tons)"
+            )
+```
+
+
+## Fit a linear model for total effect of phosphorous on sargassum biomass
+To investigate the total effect of phosphorous on sargassum biomass, we fit a linear model with `peak_p` as a predictor.
+$$
+\begin{aligned}
+\text{Biomass} &= \beta_0 + \beta_1 \text{Phosphorous} + \varepsilon\\
+\end{aligned}
+$$
+
+$$
+\varepsilon \sim N(0, \sigma)
+$$
+```{r}
+#| label: fit-linear-model-phosphorous
+
+plm <- lm(peak_biomass ~ peak_p, data = sargassum_yearly)
+summary(plm)
+```
+
+```{r}
+coef(plm)[2]
+```
+
+
+The null hypothesis is that there is no effect of excess phosphorous on average sargassum biomass. This is represented as $H_0$: the slope is equal to 0. 
+
+The alternate hypothesis is that excess phosphorous does have an effect on average sargassum biomass. $H_A$: the slope is not 0
+
+From the coefficients of this model every additional micro molar of excess phosphorous, average sargassum biomass during the peak period is expected to increase by ` r coef(plm)[2]` tons, or approximately 19.635 million tons. With a p-value of 0.000885, we can reject the null hypothesis and conclude there is evidence for $H_A$. In other words, there is evidence that excess phosphorous has a statistically significant impact on average sargassum biomass across years.
+
+## Fit a linear model for direct effect of phosphorous on sargassum biomass (two predictors)
+To test the direct effect of excess phosphorous on sargassum biomass, we will include the  N15 to N14, as this as a mediator.
+The model has two continuous predictors (`peak_p` and `peak_n`)
+$$
+\begin{aligned}
+\text{Biomass} &= \beta_0 + \beta_1 \text{Phosphorous} + \beta_2 \text{Nitrogen}+ \varepsilon\\
+\end{aligned}
+$$
+
+$$
+\varepsilon \sim N(0, \sigma)
+$$
+```{r}
+#| label: fit-linear-model-phosphorous-nitrogen
+
+plm2 <- lm(peak_biomass ~ peak_p + peak_n, data = sargassum_yearly)
+summary(plm2)
+coef(plm2)
+```
+
+The additive model accounts for N15 to N14 ratio as a mediator of the effect of phosphorous on sargassum biomass. This isolates the non-mediated path, allowing us to examine the direct effect. From comparing the coefficients of these two models the direct effect is lower than the total effect. The direct effect is still statistically significant.
+
+The slope for `peak_p` is `r coef(plm2)[2]`. This means that soil lead concentration increases by 19,542,182 tons per micro Molar increase in excess phopshorous when N15 to N14 ratio is held constant. The p-value for this was 0.00115, so at the 0.05 significance level, this estimate is statistically significant.
+
+The coefficient for `peak_n` is `r coef(plm2)[3]` with an associated p-value of 0.85939. At the 0.05 significance level, this estimate is not significantly different than 0.
+
+
+## Compare coefficient estimates
+```{r}
+#| label: compare-slopes
+
+tibble(
+  model = c("Without nitrogen", "With nitrogen"),
+  slope = c(
+    coef(plm)["peak_p"],
+    coef(plm2)["peak_p"]
+  ),
+  std_error = c(
+    summary(plm)$coefficients["peak_p", "Std. Error"],
+    summary(plm2)$coefficients["peak_p", "Std. Error"]
+  )
+)
+```
+
+When N15 to N14 ratio was added to the model, the estimated direct effect of excess phosphorous decreased, but still remained a statistically significant positive relationship. In the model without N15 to N14 ratio, it was estimated that mean sargassum biomass increases by 19.64 million tons per micro Molar increase in excess phosphorous, with a standard error of about 5.4 million. On the other hand, in the model that accounted for this mediator, it was found that that mean sargassum biomass increases by 19.54 million tons per micro Molar increase in excess phosphorous. This is a somewhat modest difference in context, and still demonstrates that excess phosphorous levels are correlated with greater sargassum biomass. The associated standard error was also higher at 5.5 million. This positive relationship can also be observed in Figure 5. For both models, the slope is positive. The slope being slightly less steep after accounting for nitrogen fixation, but this difference is not easily discernible in this visualization.
+
+# Visualize both models
+```{r}
+#| label: plot-both-models
+betas_without <- coef(plm)
+betas_with <- coef(plm2)
+
+p_lines <- tibble(
+  intercept = c(
+    betas_with["(Intercept)"],
+    betas_without["(Intercept)"]
+  ),
+  slope = betas_with["peak_p"]
+)
+
+ggplot(sargassum_yearly, aes(x = peak_p, y = peak_biomass)) +
+  geom_point(alpha = 0.5) +
+  geom_abline(aes(intercept = intercept[2],
+    slope = slope, color = "blue"), data = p_lines,
+    linewidth = 1
+  ) +
+  annotate("text", x = 0.1, y = 2000000,            
+    label = "With N15",
+    angle = 20,                
+    color = "blue") +
+  geom_abline(
+    aes(intercept = intercept[1], slope = slope, color = "pink"),
+    data = p_lines,
+    linewidth = 1
+  ) +
+  annotate( "text", x = 0.1, y = 8000000,            
+    label = "Without N15",
+    angle = 20,                
+    color = "red"
+  ) +
+  guides(color = "none") +
+  labs(
+    x = "Excess Phosphorous (micro Molar)",
+    y = "Sargassum Biomass (tons)",
+    title = "Fig.5: Linear Regression Models of Sargassum Biomass on Excess P"
+  )
+```
+
+# Summary of Findings
+From this analysis, there is a statistically significant direct relationship between excess phosphorous levels and sargassum biomass in the Caribbean since 2011 when accounting for the effect of nitrogen fixation. There is also a statistically significant total effect of excess phosphorous levels on sargassum biomass. As such, excess phosphorous may be one of the drivers of the recent Sargassum bloom events. 
+It should be acknowledged, however, that there are some limitations to this analysis. There were limited data points to input for the model, as the data was grouped into yearly averages during peak periods since 2011. A larger sample size would improve model accuracy. Further, this analysis utilizes N15 to N14 ratio data from coral cores in Martinique as the reference for nitrogen fixation, which may not be representative of all areas in the wider Caribbean region. Results from this analysis should therefore be generalized with caution. 
+
+# References
+
+
+
