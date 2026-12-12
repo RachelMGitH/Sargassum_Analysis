@@ -280,6 +280,11 @@ From this analysis, there is a statistically significant direct relationship bet
 It should be acknowledged, however, that there are some limitations to this analysis. There were limited data points to input for the model, as the data was grouped into yearly averages during peak periods since 2011. A larger sample size would improve model accuracy. Further, this analysis utilizes N15 to N14 ratio data from coral cores in Martinique as the reference for nitrogen fixation, which may not be representative of all areas in the wider Caribbean region. Results from this analysis should therefore be generalized with caution. 
 
 # References
-Hutchins, R. (2025, November 6). Coral cores reveal truth about record Sargassum in Atlantic. Oceanographic. https://oceanographicmagazine.com/news/coral-cores-reveal-truth-about-record-sargassum-in-atlantic/ Jung, J., Duprey, N. N., Foreman, A. D., D’Olivo, J. P., Pellio, C., Ryu, Y., Murphy, E. L., Romshoo, B., Kersting, D. K., Cardoso, G. O., Wald, T., Fripiat, F., Jimenez, C., Gischler, E., Montagna, P., Alonso-Hernández, C., Gomez-Batista, M., Treinen-Crespo, C., Carriquiry, J., . . . Martínez-García, A. (2025). Equatorial upwelling of phosphorus drives Atlantic N2 fixation and Sargassum blooms [Dataset]. In DRYAD. https://doi.org/10.5061/dryad.jm63xsjkq Taylor, A. A. (2026, March 9). Can scientists put Sargassum to work? Chemical & Engineering News. https://cen.acs.org/environment/sustainability/Sargassum-strangling-tourism-Caribbean-scientists/97/i34
+
+Hutchins, R. (2025, November 6). Coral cores reveal truth about record Sargassum in Atlantic. Oceanographic. https://oceanographicmagazine.com/news/coral-cores-reveal-truth-about-record-sargassum-in-atlantic/
+
+Jung, J., Duprey, N. N., Foreman, A. D., D’Olivo, J. P., Pellio, C., Ryu, Y., Murphy, E. L., Romshoo, B., Kersting, D. K., Cardoso, G. O., Wald, T., Fripiat, F., Jimenez, C., Gischler, E., Montagna, P., Alonso-Hernández, C., Gomez-Batista, M., Treinen-Crespo, C., Carriquiry, J., . . . Martínez-García, A. (2025). Equatorial upwelling of phosphorus drives Atlantic N2 fixation and Sargassum blooms [Dataset]. In DRYAD. https://doi.org/10.5061/dryad.jm63xsjkq
+
+Taylor, A. A. (2026, March 9). Can scientists put Sargassum to work? Chemical & Engineering News. https://cen.acs.org/environment/sustainability/Sargassum-strangling-tourism-Caribbean-scientists/97/i34
 
 
