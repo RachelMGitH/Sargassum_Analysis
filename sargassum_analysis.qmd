@@ -177,11 +177,15 @@ coef(plm)[2]
 ```
 
 
-The null hypothesis is that there is no effect of excess phosphorous on average sargassum biomass. This is represented as $H_0$: the slope is equal to 0. 
+The null hypothesis is that there is no effect of excess phosphorous on average sargassum biomass. This is represented as
 
-The alternate hypothesis is that excess phosphorous does have an effect on average sargassum biomass. $H_A$: the slope is not 0
+ $H_0$: the slope is equal to 0. 
 
-From the coefficients of this model every additional micro molar of excess phosphorous, average sargassum biomass during the peak period is expected to increase by ` r coef(plm)[2]` tons, or approximately 19.635 million tons. With a p-value of 0.000885, we can reject the null hypothesis and conclude there is evidence for $H_A$. In other words, there is evidence that excess phosphorous has a statistically significant impact on average sargassum biomass across years.
+The alternate hypothesis is that excess phosphorous does have an effect on average sargassum biomass. 
+
+$H_A$: the slope is not 0.
+
+From the coefficients of this model every additional micro molar of excess phosphorous, average sargassum biomass during the peak period is expected to increase by `r coef(plm)[2]` tons, or approximately 19.635 million tons. With a p-value of 0.000885, we can reject the null hypothesis and conclude there is evidence for $H_A$. In other words, there is evidence that excess phosphorous has a statistically significant impact on average sargassum biomass across years.
 
 ## Fit a linear model for direct effect of phosphorous on sargassum biomass (two predictors)
 To test the direct effect of excess phosphorous on sargassum biomass, we will include the  N15 to N14, as this as a mediator.
