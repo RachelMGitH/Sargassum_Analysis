@@ -19,7 +19,7 @@ Sargassum_Analysis
 ```
 
 ## Data Access: 
-The dataset used for this analysis is a CSV file containing containing time series data combining coral geochemical records, climate indices, Sargassum biomass and multiple spatially distributed records is used.. This was publicly accessed from [DRYAD](https://datadryad.org/dataset/doi:10.5061/dryad.jm63xsjkq#readme).
+The dataset used for this analysis is a CSV file containing containing time series data combining coral geochemical records, climate indices, Sargassum biomass and multiple spatially distributed records is used. This was publicly accessed from [DRYAD](https://datadryad.org/dataset/doi:10.5061/dryad.jm63xsjkq#readme).
 
 ## References
 Hutchins, R. (2025, November 6). Coral cores reveal truth about record Sargassum in Atlantic. Oceanographic. https://oceanographicmagazine.com/news/coral-cores-reveal-truth-about-record-sargassum-in-atlantic/
