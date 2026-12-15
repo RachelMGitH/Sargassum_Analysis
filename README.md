@@ -31,5 +31,3 @@ Taylor, A. A. (2026, March 9). Can scientists put Sargassum to work? Chemical & 
 
 ## Author
 [Rachel Miller](https://github.com/RachelMGitH)
-Author: [Rachel Miller](https://github.com/RachelMGitH)
-Contributor: [Carmen Galaz García](https://github.com/carmengg)
