@@ -8,7 +8,7 @@ Each year since 2011, beaches in the Caribbean have been inundated with swaths o
 Below is a map of the files stored in this repository.
 
 ```{r}
-urban_heat_la
+Sargassum_Analysis
 └───data
   └───sargassum_caribbean_data.csv
 └───sargassum_analysis_files/
